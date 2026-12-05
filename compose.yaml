@@ -1,0 +1,31 @@
+# The Java examples next to Vendredi, a simulated trading partner with two suppliers:
+# one speaks EDIFACT, the other X12.
+#
+#   docker compose run --rm --use-aliases app                            # run every test
+#   docker compose run --rm --use-aliases app mvn -q compile exec:java   # send the sample order
+#   docker compose down                                                  # stop Vendredi
+#
+# Vendredi posts its replies to http://app:8181. --use-aliases makes a "run" container answer
+# to the service name app, as containers started by "up" and the devcontainer do.
+services:
+  vendredi:
+    build: vendredi
+    ports:
+      - "8180:8180"
+
+  app:
+    build:
+      context: .
+      target: dev
+    command: mvn --batch-mode --no-transfer-progress verify
+    environment:
+      VENDREDI_URL: http://vendredi:8180
+    volumes:
+      - .:/home/developer/project
+      - maven-repository:/home/developer/.m2
+    depends_on:
+      vendredi:
+        condition: service_healthy
+
+volumes:
+  maven-repository:

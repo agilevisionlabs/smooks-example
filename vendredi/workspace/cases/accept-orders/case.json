@@ -1,0 +1,17 @@
+{
+  "vendredi_case": 1,
+  "id": "accept-orders",
+  "name": "Accept every order",
+  "description": "Acknowledges each ORDERS with a CONTRL and confirms every line in an ORDRSP.",
+  "standard": "edifact",
+  "tags": ["orders", "happy-path"],
+  "acknowledge": "always",
+  "rules": [
+    {
+      "name": "Orders",
+      "message": "ORDERS",
+      "version": "D96A",
+      "actions": [{ "script": "confirm.js", "function": "confirm" }]
+    }
+  ]
+}

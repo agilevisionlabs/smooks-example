@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<smooks-resource-list xmlns="https://www.smooks.org/xsd/smooks-2.0.xsd"
+                      xmlns:core="https://www.smooks.org/xsd/smooks/smooks-core-1.6.xsd"
+                      xmlns:edi="https://www.smooks.org/xsd/smooks/edi-2.0.xsd">
+    <!-- Write only what the unparser produces, not the XML it reads. -->
+    <core:filterSettings defaultSerialization="false"/>
+
+    <edi:unparser schemaUri="/x12/x12-5010.dfdl.xsd" unparseOnNode="*" validationMode="Full"
+                  segmentTerminator="~%NL;%WSP*; ~%WSP*;"
+                  dataElementSeparator="*"
+                  compositeDataElementSeparator=":"
+                  repetitionSeparator="^"/>
+</smooks-resource-list>

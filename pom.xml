@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>io.agilevision</groupId>
+    <artifactId>smooks-example</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <name>Parsing EDI with Smooks 2 in Java</name>
+    <url>https://agilevision.io</url>
+
+    <properties>
+        <maven.compiler.release>27</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <smooks.version>2.2.1</smooks.version>
+        <smooks.edi.version>2.1.0</smooks.edi.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.smooks</groupId>
+            <artifactId>smooks-core</artifactId>
+            <version>${smooks.version}</version>
+        </dependency>
+        <!-- X12: a hand-written DFDL schema read and written by the generic EDI cartridge -->
+        <dependency>
+            <groupId>org.smooks.cartridges.edi</groupId>
+            <artifactId>smooks-edi-cartridge</artifactId>
+            <version>${smooks.edi.version}</version>
+        </dependency>
+        <!-- EDIFACT: the cartridge plus the published D96A message directory -->
+        <dependency>
+            <groupId>org.smooks.cartridges.edi</groupId>
+            <artifactId>smooks-edifact-cartridge</artifactId>
+            <version>${smooks.edi.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.smooks.cartridges.edi</groupId>
+            <artifactId>edifact-schemas</artifactId>
+            <version>${smooks.edi.version}</version>
+            <classifier>d96a</classifier>
+        </dependency>
+        <!-- Smooks and Daffodil log through SLF4J; errors still surface as exceptions. -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-nop</artifactId>
+            <version>2.0.16</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>6.1.3</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- mvn compile exec:java sends the sample order to Vendredi and prints the replies. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.8.0</version>
+                <configuration>
+                    <mainClass>io.agilevision.edi.OrderExchange</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A small ANSI X12 005010 schema: the ISA/GS/ST envelopes and the segments this example
+  uses from three transaction sets. 850 is the purchase order the buyer sends, 855 is the
+  supplier's acknowledgment of it, and 997 is the functional acknowledgment of a group.
+
+  Element names follow X12 positions (BEG03 is the third element of BEG), which is how
+  implementation guides refer to them.
+-->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:dfdl="http://www.ogf.org/dfdl/dfdl-1.0/"
+            xmlns:ibmEdiFmt="http://www.ibm.com/dfdl/EDI/Format">
+
+    <xsd:import namespace="http://www.ibm.com/dfdl/EDI/Format"
+                schemaLocation="/EDIFACT-Common/IBM_EDI_Format.dfdl.xsd"/>
+
+    <xsd:annotation>
+        <xsd:appinfo source="http://www.ogf.org/dfdl/">
+            <!-- X12 has no release (escape) character: a value may not contain a delimiter. -->
+            <dfdl:format ref="ibmEdiFmt:EDIFormat" escapeSchemeRef=""/>
+        </xsd:appinfo>
+    </xsd:annotation>
+
+    <xsd:element name="Interchange">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element name="ISA" type="ISA" dfdl:initiator="ISA" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                <xsd:element name="FunctionalGroup" maxOccurs="unbounded">
+                    <xsd:complexType>
+                        <xsd:sequence>
+                            <xsd:element name="GS" type="GS" dfdl:initiator="GS" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                            <xsd:element name="TransactionSet" maxOccurs="unbounded">
+                                <xsd:complexType>
+                                    <xsd:sequence>
+                                        <xsd:element name="ST" type="ST" dfdl:initiator="ST" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                                        <xsd:choice dfdl:choiceDispatchKey="{ ./ST/ST01 }">
+                                            <xsd:element name="PurchaseOrder" type="PurchaseOrder850" dfdl:choiceBranchKey="850"/>
+                                            <xsd:element name="PurchaseOrderAcknowledgment" type="PurchaseOrderAcknowledgment855" dfdl:choiceBranchKey="855"/>
+                                            <xsd:element name="FunctionalAcknowledgment" type="FunctionalAcknowledgment997" dfdl:choiceBranchKey="997"/>
+                                        </xsd:choice>
+                                        <xsd:element name="SE" type="SE" dfdl:initiator="SE" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                                    </xsd:sequence>
+                                </xsd:complexType>
+                            </xsd:element>
+                            <xsd:element name="GE" type="GE" dfdl:initiator="GE" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                        </xsd:sequence>
+                    </xsd:complexType>
+                </xsd:element>
+                <xsd:element name="IEA" type="IEA" dfdl:initiator="IEA" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+
+    <!-- 850 Purchase Order -->
+    <xsd:complexType name="PurchaseOrder850">
+        <xsd:sequence>
+            <xsd:element name="BEG" type="BEG" dfdl:initiator="BEG" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+            <xsd:element name="DTM" type="DTM" minOccurs="0" maxOccurs="10" dfdl:initiator="DTM" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+            <xsd:element name="N1Loop" minOccurs="0" maxOccurs="200">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="N1" type="N1" dfdl:initiator="N1" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="PO1Loop" maxOccurs="100000">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="PO1" type="PO1" dfdl:initiator="PO1" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                        <xsd:element name="PID" type="PID" minOccurs="0" maxOccurs="1000" dfdl:initiator="PID" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="CTT" type="CTT" minOccurs="0" dfdl:initiator="CTT" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+        </xsd:sequence>
+    </xsd:complexType>
+
+    <!-- 855 Purchase Order Acknowledgment -->
+    <xsd:complexType name="PurchaseOrderAcknowledgment855">
+        <xsd:sequence>
+            <xsd:element name="BAK" type="BAK" dfdl:initiator="BAK" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+            <xsd:element name="PO1Loop" minOccurs="0" maxOccurs="100000">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="PO1" type="PO1" dfdl:initiator="PO1" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                        <xsd:element name="ACK" type="ACK" minOccurs="0" maxOccurs="104" dfdl:initiator="ACK" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="CTT" type="CTT" minOccurs="0" dfdl:initiator="CTT" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+        </xsd:sequence>
+    </xsd:complexType>
+
+    <!-- 997 Functional Acknowledgment -->
+    <xsd:complexType name="FunctionalAcknowledgment997">
+        <xsd:sequence>
+            <xsd:element name="AK1" type="AK1" dfdl:initiator="AK1" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+            <xsd:element name="AK2Loop" minOccurs="0" maxOccurs="unbounded">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="AK2" type="AK2" dfdl:initiator="AK2" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                        <xsd:element name="AK5" type="AK5" dfdl:initiator="AK5" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="AK9" type="AK9" dfdl:initiator="AK9" dfdl:ref="ibmEdiFmt:EDISegmentFormat"/>
+        </xsd:sequence>
+    </xsd:complexType>
+
+    <!-- Envelope segments -->
+    <xsd:complexType name="ISA">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="ISA01" type="id2"/>     <!-- authorization qualifier -->
+            <xsd:element name="ISA02" type="an10"/>    <!-- authorization information -->
+            <xsd:element name="ISA03" type="id2"/>     <!-- security qualifier -->
+            <xsd:element name="ISA04" type="an10"/>    <!-- security information -->
+            <xsd:element name="ISA05" type="id2"/>     <!-- sender ID qualifier -->
+            <xsd:element name="ISA06" type="an15"/>    <!-- sender ID -->
+            <xsd:element name="ISA07" type="id2"/>     <!-- receiver ID qualifier -->
+            <xsd:element name="ISA08" type="an15"/>    <!-- receiver ID -->
+            <xsd:element name="ISA09" type="dt6"/>     <!-- date, YYMMDD -->
+            <xsd:element name="ISA10" type="tm4"/>     <!-- time, HHMM -->
+            <xsd:element name="ISA11" type="an1"/>     <!-- repetition separator -->
+            <xsd:element name="ISA12" type="id5"/>     <!-- version, 00501 -->
+            <xsd:element name="ISA13" type="n9"/>      <!-- interchange control number -->
+            <xsd:element name="ISA14" type="an1"/>     <!-- acknowledgment requested -->
+            <xsd:element name="ISA15" type="an1"/>     <!-- usage: P production, T test -->
+            <xsd:element name="ISA16" type="an1"/>     <!-- component separator -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="GS">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="GS01" type="xsd:string"/>   <!-- functional ID: PO, PR, FA -->
+            <xsd:element name="GS02" type="xsd:string"/>   <!-- application sender -->
+            <xsd:element name="GS03" type="xsd:string"/>   <!-- application receiver -->
+            <xsd:element name="GS04" type="xsd:string"/>   <!-- date, CCYYMMDD -->
+            <xsd:element name="GS05" type="xsd:string"/>   <!-- time -->
+            <xsd:element name="GS06" type="xsd:string"/>   <!-- group control number -->
+            <xsd:element name="GS07" type="xsd:string"/>   <!-- agency: X -->
+            <xsd:element name="GS08" type="xsd:string"/>   <!-- version: 005010 -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="ST">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="ST01" type="xsd:string"/>   <!-- transaction set: 850 -->
+            <xsd:element name="ST02" type="xsd:string"/>   <!-- control number -->
+            <xsd:element name="ST03" type="xsd:string" minOccurs="0"/>
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="SE">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="SE01" type="xsd:string"/>   <!-- segments from ST to SE -->
+            <xsd:element name="SE02" type="xsd:string"/>   <!-- same as ST02 -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="GE">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="GE01" type="xsd:string"/>   <!-- transaction sets in the group -->
+            <xsd:element name="GE02" type="xsd:string"/>   <!-- same as GS06 -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="IEA">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="IEA01" type="xsd:string"/>  <!-- groups in the interchange -->
+            <xsd:element name="IEA02" type="n9"/>          <!-- same as ISA13 -->
+        </xsd:sequence>
+    </xsd:complexType>
+
+    <!-- Business segments -->
+    <xsd:complexType name="BEG">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="BEG01" type="xsd:string"/>  <!-- purpose: 00 original -->
+            <xsd:element name="BEG02" type="xsd:string"/>  <!-- type: SA stand-alone order -->
+            <xsd:element name="BEG03" type="xsd:string"/>  <!-- purchase order number -->
+            <xsd:element name="BEG04" type="xsd:string" minOccurs="0"/>  <!-- release number -->
+            <xsd:element name="BEG05" type="xsd:string"/>  <!-- order date, CCYYMMDD -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="DTM">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="DTM01" type="xsd:string"/>  <!-- qualifier: 002 delivery requested -->
+            <xsd:element name="DTM02" type="xsd:string"/>  <!-- date, CCYYMMDD -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="N1">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="N101" type="xsd:string"/>   <!-- entity: BY buyer, ST ship to -->
+            <xsd:element name="N102" type="xsd:string" minOccurs="0"/>  <!-- name -->
+            <xsd:element name="N103" type="xsd:string" minOccurs="0"/>  <!-- ID qualifier -->
+            <xsd:element name="N104" type="xsd:string" minOccurs="0"/>  <!-- ID -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="PO1">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="PO101" type="xsd:string" minOccurs="0"/>  <!-- line number -->
+            <xsd:element name="PO102" type="xsd:string" minOccurs="0"/>  <!-- quantity -->
+            <xsd:element name="PO103" type="xsd:string" minOccurs="0"/>  <!-- unit: EA each -->
+            <xsd:element name="PO104" type="xsd:string" minOccurs="0"/>  <!-- unit price -->
+            <xsd:element name="PO105" type="xsd:string" minOccurs="0"/>  <!-- price basis -->
+            <xsd:element name="PO106" type="xsd:string" minOccurs="0"/>  <!-- product ID qualifier: UP UPC -->
+            <xsd:element name="PO107" type="xsd:string" minOccurs="0"/>  <!-- product ID -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="PID">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="PID01" type="xsd:string"/>  <!-- F free-form -->
+            <xsd:element name="PID02" type="xsd:string" minOccurs="0"/>
+            <xsd:element name="PID03" type="xsd:string" minOccurs="0"/>
+            <xsd:element name="PID04" type="xsd:string" minOccurs="0"/>
+            <xsd:element name="PID05" type="xsd:string" minOccurs="0"/>  <!-- description -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="CTT">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="CTT01" type="xsd:string"/>  <!-- number of line items -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="BAK">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="BAK01" type="xsd:string"/>  <!-- purpose: 00 original -->
+            <xsd:element name="BAK02" type="xsd:string"/>  <!-- AD acknowledged with detail, no change; AC with changes; RJ rejected -->
+            <xsd:element name="BAK03" type="xsd:string"/>  <!-- purchase order number -->
+            <xsd:element name="BAK04" type="xsd:string"/>  <!-- purchase order date -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="ACK">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="ACK01" type="xsd:string"/>  <!-- line status: IA item accepted -->
+            <xsd:element name="ACK02" type="xsd:string" minOccurs="0"/>  <!-- quantity -->
+            <xsd:element name="ACK03" type="xsd:string" minOccurs="0"/>  <!-- unit -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="AK1">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="AK101" type="xsd:string"/>  <!-- functional ID of the group acknowledged -->
+            <xsd:element name="AK102" type="xsd:string"/>  <!-- its GS06 control number -->
+            <xsd:element name="AK103" type="xsd:string" minOccurs="0"/>  <!-- its version -->
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="AK2">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="AK201" type="xsd:string"/>  <!-- transaction set acknowledged -->
+            <xsd:element name="AK202" type="xsd:string"/>  <!-- its ST02 control number -->
+            <xsd:element name="AK203" type="xsd:string" minOccurs="0"/>
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="AK5">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="AK501" type="xsd:string"/>  <!-- A accepted, E with errors, R rejected -->
+            <xsd:element name="AK502" type="xsd:string" minOccurs="0"/>
+        </xsd:sequence>
+    </xsd:complexType>
+    <xsd:complexType name="AK9">
+        <xsd:sequence dfdl:ref="ibmEdiFmt:EDISegmentSequenceFormat">
+            <xsd:element name="AK901" type="xsd:string"/>  <!-- group: A accepted, P partially, R rejected -->
+            <xsd:element name="AK902" type="xsd:string"/>  <!-- sets included -->
+            <xsd:element name="AK903" type="xsd:string"/>  <!-- sets received -->
+            <xsd:element name="AK904" type="xsd:string"/>  <!-- sets accepted -->
+        </xsd:sequence>
+    </xsd:complexType>
+
+    <!-- ISA elements have fixed widths: IDs are padded with spaces. -->
+    <xsd:simpleType name="an1"><xsd:restriction base="xsd:string"><xsd:length value="1"/></xsd:restriction></xsd:simpleType>
+    <xsd:simpleType name="id2"><xsd:restriction base="xsd:string"><xsd:length value="2"/></xsd:restriction></xsd:simpleType>
+    <xsd:simpleType name="tm4"><xsd:restriction base="xsd:string"><xsd:length value="4"/></xsd:restriction></xsd:simpleType>
+    <xsd:simpleType name="id5"><xsd:restriction base="xsd:string"><xsd:length value="5"/></xsd:restriction></xsd:simpleType>
+    <xsd:simpleType name="dt6"><xsd:restriction base="xsd:string"><xsd:length value="6"/></xsd:restriction></xsd:simpleType>
+    <xsd:simpleType name="n9"><xsd:restriction base="xsd:string"><xsd:length value="9"/></xsd:restriction></xsd:simpleType>
+    <xsd:simpleType name="an10"><xsd:restriction base="xsd:string"><xsd:length value="10"/></xsd:restriction></xsd:simpleType>
+    <xsd:simpleType name="an15"><xsd:restriction base="xsd:string"><xsd:length value="15"/></xsd:restriction></xsd:simpleType>
+</xsd:schema>

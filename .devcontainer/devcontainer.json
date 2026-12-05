@@ -1,0 +1,28 @@
+{
+  "name": "AgileVision Smooks example",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "app",
+  "runServices": ["app", "vendredi"],
+  "workspaceFolder": "/home/developer/project",
+  "overrideCommand": true,
+  "remoteUser": "developer",
+  "postCreateCommand": "mvn --batch-mode --no-transfer-progress verify",
+  "customizations": {
+    "vscode": {
+      "extensions": ["vscjava.vscode-java-pack"],
+      "settings": {
+        "java.configuration.runtimes": [
+          {
+            "name": "JavaSE-27",
+            "path": "/usr/lib/jvm/java-27-amazon-corretto",
+            "default": true
+          }
+        ],
+        "java.test.config": {
+          "javaExec": "/usr/lib/jvm/java-27-amazon-corretto/bin/java",
+          "env": { "VENDREDI_URL": "http://vendredi:8180" }
+        }
+      }
+    }
+  }
+}

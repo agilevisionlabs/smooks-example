@@ -1,0 +1,25 @@
+# The workspace is the buyer: our Java application. Each partner is a simulated supplier.
+listen = "0.0.0.0:8180"
+identity = ["BUYER", "ZZ"]
+retention_days = 1
+
+# Receives ORDERS (D96A) and answers with a CONTRL and an ORDRSP.
+[[partners]]
+name = "EDIFACT supplier"
+identity = ["SUPPLIER", "ZZ"]
+charset = "UNOC"
+acknowledge = "always"
+receive = [{ path = "/edifact/orders" }]
+send = { url = "http://app:8181/edifact" }
+case = "accept-orders"
+
+# Receives 850 purchase orders (005010) and answers with a 997 and an 855.
+[[partners]]
+name = "X12 supplier"
+standard = "x12"
+identity = ["SUPPLIER", "ZZ"]
+acknowledge = "always"
+receive = [{ path = "/x12/850" }]
+send = { url = "http://app:8181/x12" }
+x12 = { version = "005010", acknowledgement = "997", usage = "T" }
+case = "accept-850"
